@@ -9,6 +9,8 @@ import { User } from './users/user.entity.js';
 import { UsersModule } from './users/users.module.js';
 import { AuthModule } from './auth/auth.module.js';
 import { RolesModule } from './roles/roles.module.js';
+import { Minute } from './minutes/minute.entity.js';
+import { MinutesModule } from './minutes/minutes.module.js';
 
 export const { ObserveModule, ObserveInstrument } = createObserveModule();
 
@@ -24,13 +26,14 @@ export const { ObserveModule, ObserveInstrument } = createObserveModule();
     TypeOrmModule.forRoot({
       type: 'better-sqlite3',
       database: 'mydatabase.db',
-      entities: [User, Association],
+      entities: [User, Association, Minute],
       synchronize: true,
     }),
     UsersModule,
     AssociationsModule,
     AuthModule,
     RolesModule,
+    MinutesModule,
   ],
   controllers: [AppController],
   providers: [AppService],
