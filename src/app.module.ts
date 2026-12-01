@@ -11,6 +11,7 @@ import { AuthModule } from './auth/auth.module.js';
 import { RolesModule } from './roles/roles.module.js';
 import { Minute } from './minutes/minute.entity.js';
 import { MinutesModule } from './minutes/minutes.module.js';
+import { Role } from './roles/role.entity.js';
 
 export const { ObserveModule, ObserveInstrument } = createObserveModule();
 
@@ -26,7 +27,7 @@ export const { ObserveModule, ObserveInstrument } = createObserveModule();
     TypeOrmModule.forRoot({
       type: 'better-sqlite3',
       database: 'mydatabase.db',
-      entities: [User, Association, Minute],
+      entities: [User, Association, Minute, Role],
       synchronize: true,
     }),
     UsersModule,

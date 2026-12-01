@@ -1,23 +1,34 @@
 import { HttpException, HttpStatus, Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
-import { Equal, Repository } from 'typeorm';
+import { Equal, In, Repository } from 'typeorm';
+import { Role } from '../roles/role.entity.js';
 import { User } from '../users/user.entity.js';
 import { UsersService } from '../users/users.service.js';
 import { Association } from './association.entity.js';
+import { AssociationDTO } from './association.dto.js';
+import { Member } from './association.member.js';
 
 @Injectable()
 export class AssociationsService {
   constructor(
     @InjectRepository(Association)
     private readonly repository: Repository<Association>,
+    @InjectRepository(Role)
+    private readonly roleRepository: Repository<Role>,
     private readonly usersService: UsersService,
   ) {}
 
-  async getAll(): Promise<Association[]> {
-    return this.repository.find();
+  async getAll(): Promise<AssociationDTO[]> {
+    const associations = await this.repository.find();
+    return this.toDTOs(associations);
   }
 
-  async getById(id: number): Promise<Association> {
+  async getById(id: number): Promise<AssociationDTO> {
+    const association = await this.getEntityById(id);
+    return (await this.toDTOs([association]))[0];
+  }
+
+  private async getEntityById(id: number): Promise<Association> {
     const association = await this.repository.findOneBy({ id: Equal(id) });
 
     if (!association) {
@@ -31,22 +42,23 @@ export class AssociationsService {
   }
 
   async getMembers(id: number): Promise<User[]> {
-    return (await this.getById(id)).users;
+    return (await this.getEntityById(id)).users;
   }
 
-  async create(name: string, idUsers: number[] = []): Promise<Association> {
+  async create(name: string, idUsers: number[] = []): Promise<AssociationDTO> {
     const users = await Promise.all(
       idUsers.map((userId) => this.usersService.getById(userId)),
     );
     const association = this.repository.create({ name, users });
-    return this.repository.save(association);
+    const savedAssociation = await this.repository.save(association);
+    return (await this.toDTOs([savedAssociation]))[0];
   }
 
   async update(
     id: number,
     input: { name?: string; idUsers?: number[] },
-  ): Promise<Association> {
-    const association = await this.getById(id);
+  ): Promise<AssociationDTO> {
+    const association = await this.getEntityById(id);
 
     if (input.name !== undefined) {
       association.name = input.name;
@@ -57,7 +69,8 @@ export class AssociationsService {
       );
     }
 
-    return this.repository.save(association);
+    const savedAssociation = await this.repository.save(association);
+    return (await this.toDTOs([savedAssociation]))[0];
   }
 
   async remove(id: number): Promise<boolean> {
@@ -71,5 +84,28 @@ export class AssociationsService {
       `Could not find an association with the id ${id}`,
       HttpStatus.NOT_FOUND,
     );
+  }
+
+  private async toDTOs(associations: Association[]): Promise<AssociationDTO[]> {
+    if (associations.length === 0) {
+      return [];
+    }
+
+    const roles = await this.roleRepository.find({
+      where: { idAssociation: In(associations.map((association) => association.id)) },
+    });
+    const roleByMember = new Map(
+      roles.map((role) => [`${role.idAssociation}:${role.idUser}`, role.name]),
+    );
+
+    return associations.map((association) => ({
+      name: association.name,
+      members: association.users.map((user): Member => ({
+        name: user.lastname,
+        firstname: user.firstname,
+        age: user.age,
+        role: roleByMember.get(`${association.id}:${user.id}`) ?? '',
+      })),
+    }));
   }
 }

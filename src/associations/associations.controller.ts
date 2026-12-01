@@ -11,7 +11,7 @@ import {
 import { AuthGuard } from '@nestjs/passport';
 import { ApiCreatedResponse, ApiOkResponse, ApiProperty, ApiTags } from '@nestjs/swagger';
 import { User } from '../users/user.entity.js';
-import { Association } from './association.entity.js';
+import { AssociationDTO } from './association.dto.js';
 import { AssociationsService } from './associations.service.js';
 
 
@@ -59,7 +59,7 @@ export class AssociationsController {
 
   @Get()
   @ApiOkResponse({ description: 'List of all associations retrieved successfully.' })
-  getAll(): Promise<Association[]> {
+  getAll(): Promise<AssociationDTO[]> {
     return this.associationsService.getAll();
   }
 
@@ -71,13 +71,13 @@ export class AssociationsController {
 
   @Get(':id')
   @ApiOkResponse({ description: 'Association retrieved successfully.' })
-  getById(@Param('id') id: string): Promise<Association> {
+  getById(@Param('id') id: string): Promise<AssociationDTO> {
     return this.associationsService.getById(Number(id));
   }
 
   @Post()
   @ApiCreatedResponse({ description: 'The association has been successfully created.' })
-  create(@Body() input: CreateAssociationInput): Promise<Association> {
+  create(@Body() input: CreateAssociationInput): Promise<AssociationDTO> {
     return this.associationsService.create(input.name, input.idUsers ?? []);
   }
 
@@ -86,7 +86,7 @@ export class AssociationsController {
   update(
     @Param('id') id: string,
     @Body() input: UpdateAssociationInput,
-  ): Promise<Association> {
+  ): Promise<AssociationDTO> {
     return this.associationsService.update(Number(id), input);
   }
 
