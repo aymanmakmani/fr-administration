@@ -1,4 +1,4 @@
-import { HttpException, HttpStatus, Injectable } from '@nestjs/common';
+import { BadRequestException, HttpException, HttpStatus, Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Equal, In, Repository } from 'typeorm';
 import { Role } from '../roles/role.entity.js';
@@ -7,6 +7,7 @@ import { UsersService } from '../users/users.service.js';
 import { Association } from './association.entity.js';
 import { AssociationDTO } from './association.dto.js';
 import { Member } from './association.member.js';
+import { Minute } from '../minutes/minute.entity.js';
 
 @Injectable()
 export class AssociationsService {
@@ -15,6 +16,8 @@ export class AssociationsService {
     private readonly repository: Repository<Association>,
     @InjectRepository(Role)
     private readonly roleRepository: Repository<Role>,
+    @InjectRepository(Minute)
+    private readonly minuteRepository: Repository<Minute>,
     private readonly usersService: UsersService,
   ) {}
 
@@ -43,6 +46,34 @@ export class AssociationsService {
 
   async getMembers(id: number): Promise<User[]> {
     return (await this.getEntityById(id)).users;
+  }
+
+  async getMinutes(
+    id: number,
+    sort?: string,
+    order?: string,
+  ): Promise<Minute[]> {
+    await this.getEntityById(id);
+
+    if (sort !== undefined && sort !== 'date') {
+      throw new BadRequestException('The only supported sort field is date');
+    }
+
+    const direction = order?.toUpperCase() ?? 'ASC';
+    if (direction !== 'ASC' && direction !== 'DESC') {
+      throw new BadRequestException('The order must be ASC or DESC');
+    }
+
+    const minutes = await this.minuteRepository.find({
+      where: { association: { id: Equal(id) } },
+    });
+
+    if (sort === 'date') {
+      const factor = direction === 'ASC' ? 1 : -1;
+      minutes.sort((left, right) => factor * (this.dateValue(left.date) - this.dateValue(right.date)));
+    }
+
+    return minutes;
   }
 
   async create(name: string, idUsers: number[] = []): Promise<AssociationDTO> {
@@ -107,5 +138,14 @@ export class AssociationsService {
         role: roleByMember.get(`${association.id}:${user.id}`) ?? '',
       })),
     }));
+  }
+
+  private dateValue(value: string): number {
+    const match = /^(\d{1,2})\/(\d{1,2})\/(\d{4})$/.exec(value);
+    if (match) {
+      return new Date(Number(match[3]), Number(match[2]) - 1, Number(match[1])).getTime();
+    }
+
+    return Date.parse(value);
   }
 }

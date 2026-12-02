@@ -5,6 +5,7 @@ import {
   Get,
   Param,
   Post,
+  Query,
   Put,
   UseGuards,
 } from '@nestjs/common';
@@ -13,6 +14,7 @@ import { ApiCreatedResponse, ApiOkResponse, ApiProperty, ApiTags } from '@nestjs
 import { User } from '../users/user.entity.js';
 import { AssociationDTO } from './association.dto.js';
 import { AssociationsService } from './associations.service.js';
+import { Minute } from '../minutes/minute.entity.js';
 
 
 export class CreateAssociationInput {
@@ -67,6 +69,16 @@ export class AssociationsController {
   @ApiOkResponse({ description: 'List of members retrieved successfully.' })
   getMembers(@Param('id') id: string): Promise<User[]> {
     return this.associationsService.getMembers(Number(id));
+  }
+
+  @Get(':id/minutes')
+  @ApiOkResponse({ description: 'Minutes for the association retrieved successfully.', type: Minute, isArray: true })
+  getMinutes(
+    @Param('id') id: string,
+    @Query('sort') sort?: string,
+    @Query('order') order?: string,
+  ): Promise<Minute[]> {
+    return this.associationsService.getMinutes(Number(id), sort, order);
   }
 
   @Get(':id')
