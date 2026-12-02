@@ -20,6 +20,15 @@ export class RolesService {
     return this.roleRepository.find();
   }
 
+  async getByUserId(idUser: number): Promise<Role[]> {
+    const user = await this.userRepository.findOneBy({ id: Equal(idUser) });
+    if (!user) {
+      throw new HttpException(`Could not find a user with the id ${idUser}`, HttpStatus.NOT_FOUND);
+    }
+
+    return this.roleRepository.find({ where: { idUser: Equal(idUser) } });
+  }
+
   async getByIds(idUser: number, idAssociation: number): Promise<Role> {
     const role = await this.roleRepository.findOne({
       where: { idUser: Equal(idUser), idAssociation: Equal(idAssociation) },

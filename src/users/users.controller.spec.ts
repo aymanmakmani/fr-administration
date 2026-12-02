@@ -3,6 +3,7 @@ import { getRepositoryToken } from '@nestjs/typeorm';
 import { UsersController } from './users.controller.js';
 import { User } from './user.entity.js';
 import { UsersService } from './users.service.js';
+import { RolesService } from '../roles/roles.service.js';
 
 const repositoryMockFactory = () => ({
   find: vi.fn(),
@@ -20,6 +21,7 @@ describe('UsersController', () => {
       controllers: [UsersController],
       providers: [
         UsersService,
+        { provide: RolesService, useValue: { getByUserId: vi.fn() } },
         {
           provide: getRepositoryToken(User),
           useFactory: repositoryMockFactory,
