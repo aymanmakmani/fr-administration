@@ -14,12 +14,19 @@ import { RoleInput } from './role.input.js';
 import { RoleUpdate } from './role.update.js';
 import { Role } from './role.entity.js';
 import { RolesService } from './roles.service.js';
+import { User } from '../users/user.entity.js';
 
 @ApiTags('roles')
 @Controller('roles')
 @UseGuards(AuthGuard('jwt'))
 export class RolesController {
   constructor(private readonly rolesService: RolesService) {}
+
+  @Get('users/:name')
+  @ApiOkResponse({ description: 'Users with the requested role retrieved successfully.', type: User, isArray: true })
+  getUsersByRoleName(@Param('name') name: string): Promise<User[]> {
+    return this.rolesService.getUsersByRoleName(name);
+  }
 
   @Get()
   @ApiOkResponse({ description: 'List of all roles retrieved successfully.' })

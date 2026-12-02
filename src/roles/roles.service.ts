@@ -29,6 +29,15 @@ export class RolesService {
     return this.roleRepository.find({ where: { idUser: Equal(idUser) } });
   }
 
+  async getUsersByRoleName(name: string): Promise<User[]> {
+    const roles = await this.roleRepository.find({
+      where: { name: Equal(name) },
+      relations: { user: true },
+    });
+    const usersById = new Map(roles.map((role) => [role.user.id, role.user]));
+    return [...usersById.values()];
+  }
+
   async getByIds(idUser: number, idAssociation: number): Promise<Role> {
     const role = await this.roleRepository.findOne({
       where: { idUser: Equal(idUser), idAssociation: Equal(idAssociation) },
