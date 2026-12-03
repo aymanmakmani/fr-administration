@@ -26,7 +26,7 @@ export const { ObserveModule, ObserveInstrument } = createObserveModule();
     }),
     TypeOrmModule.forRoot({
       type: 'better-sqlite3',
-      database: 'mydatabase.db',
+      database: process.env.DATABASE_PATH ?? 'mydatabase.db',
       entities: [User, Association, Minute, Role],
       synchronize: true,
     }),
