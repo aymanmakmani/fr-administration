@@ -1,0 +1,34 @@
+<main class="search-page">
+  <h1>Filtres</h1>
+  <form [formGroup]="searchGroup">
+    <section class="category-filters" formGroupName="monstersGroup" aria-label="Catégories">
+      <mat-slide-toggle formControlName="controlMonsters" name="monstercheck">
+        Monsters
+      </mat-slide-toggle>
+      <mat-slide-toggle formControlName="controlCreaturesFood" name="creaturesfoodcheck">
+        Creatures food
+      </mat-slide-toggle>
+      <mat-slide-toggle formControlName="controlCreaturesNoFood" name="creaturesnofoodcheck">
+        Creatures no food
+      </mat-slide-toggle>
+    </section>
+
+    <section class="selected-values" aria-label="Valeurs des interrupteurs">
+      <p>checkedMonsters: {{ checkedMonsters }}</p>
+      <p>checkedCreaturesFood: {{ checkedCreaturesFood }}</p>
+      <p>checkedCreaturesNoFood: {{ checkedCreaturesNoFood }}</p>
+    </section>
+
+    @if (checkedCreaturesFood) {
+      <mat-form-field appearance="outline" class="effect-field">
+        <mat-label>Cooking effect</mat-label>
+        <mat-select formControlName="controlEffect" multiple>
+          <mat-select-trigger>{{ displayEffect() }}</mat-select-trigger>
+          @for (effect of listEffects; track effect) {
+            <mat-option [value]="effect">{{ effect }}</mat-option>
+          }
+        </mat-select>
+      </mat-form-field>
+    }
+  </form>
+</main>
