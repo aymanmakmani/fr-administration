@@ -35,3 +35,8 @@ h1 {
 .effect-field {
   width: min(100%, 28rem);
 }
+
+.empty-state {
+  margin: 2rem 0;
+  color: #555;
+}

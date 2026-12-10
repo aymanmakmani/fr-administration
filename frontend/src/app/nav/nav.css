@@ -5,7 +5,7 @@
 .main-navigation {
   display: flex;
   align-items: center;
-  gap: 2rem;
+  gap: 1.5rem;
   min-height: 5rem;
   padding: 0 2rem;
   background: #193322;
@@ -35,10 +35,19 @@
   color: #e6ca71;
 }
 
+.search-placeholder {
+  flex: 1 1 16rem;
+  max-width: 24rem;
+  height: 3.5rem;
+  margin-left: auto;
+}
+
 @media (max-width: 520px) {
   .main-navigation {
     gap: 1rem;
     padding: 0 1rem;
+    flex-wrap: wrap;
+    padding-block: 0.75rem;
   }
 
   .home-link {

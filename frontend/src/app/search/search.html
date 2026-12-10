@@ -31,4 +31,10 @@
       </mat-form-field>
     }
   </form>
+
+  @if (filteredData.length > 0) {
+    <app-list [dataList]="filteredData" />
+  } @else {
+    <p class="empty-state">Aucune entrée ne correspond aux filtres.</p>
+  }
 </main>

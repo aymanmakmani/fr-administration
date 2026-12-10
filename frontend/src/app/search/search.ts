@@ -4,6 +4,9 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatSelectModule } from '@angular/material/select';
 import { MatSlideToggleModule } from '@angular/material/slide-toggle';
+import { IData } from '../data/IData';
+import { DataApiService } from '../data/data-api.service';
+import { List } from '../list/list';
 
 @Component({
   selector: 'app-search',
@@ -12,14 +15,18 @@ import { MatSlideToggleModule } from '@angular/material/slide-toggle';
     MatFormFieldModule,
     MatSelectModule,
     MatSlideToggleModule,
+    List,
   ],
   templateUrl: './search.html',
   styleUrl: './search.css',
 })
 export class Search implements OnInit {
   private readonly destroyRef = inject(DestroyRef);
+  private readonly dataApiService = inject(DataApiService);
 
   readonly listEffects = ['defense up', 'speed up', 'attack up'];
+  listData: IData[] = [];
+  filteredData: IData[] = [];
   filteredEffects: string[] = [];
   checkedMonsters = true;
   checkedCreaturesFood = false;
@@ -39,19 +46,42 @@ export class Search implements OnInit {
 
     categoryControls.controlMonsters.valueChanges
       .pipe(takeUntilDestroyed(this.destroyRef))
-      .subscribe((value) => (this.checkedMonsters = value));
+      .subscribe((value) => {
+        this.checkedMonsters = value;
+        this._updateList();
+      });
 
     categoryControls.controlCreaturesFood.valueChanges
       .pipe(takeUntilDestroyed(this.destroyRef))
-      .subscribe((value) => (this.checkedCreaturesFood = value));
+      .subscribe((value) => {
+        this.checkedCreaturesFood = value;
+        this._updateList();
+      });
 
     categoryControls.controlCreaturesNoFood.valueChanges
       .pipe(takeUntilDestroyed(this.destroyRef))
-      .subscribe((value) => (this.checkedCreaturesNoFood = value));
+      .subscribe((value) => {
+        this.checkedCreaturesNoFood = value;
+        this._updateList();
+      });
 
     this.searchGroup.controls.controlEffect.valueChanges
       .pipe(takeUntilDestroyed(this.destroyRef))
-      .subscribe((effects) => (this.filteredEffects = effects));
+      .subscribe((effects) => {
+        this.filteredEffects = effects;
+        this._updateList();
+      });
+
+    this.dataApiService
+      .getAll()
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: (data) => {
+          this.listData = data;
+          this._updateList();
+        },
+        error: (error: unknown) => console.error(error),
+      });
   }
 
   displayEffect(): string {
@@ -65,5 +95,41 @@ export class Search implements OnInit {
     return remainingCount === 0
       ? firstEffect
       : `${firstEffect} (+${remainingCount} others)`;
+  }
+
+  private _updateList(): void {
+    const categoryFilteredData = this._filterListSlide();
+    this.filteredData = this._filterListEffect(categoryFilteredData);
+  }
+
+  private _filterListSlide(): IData[] {
+    return this.listData.filter((item) => {
+      if (item.category === 'monsters') {
+        return this.checkedMonsters;
+      }
+
+      if (item.category === 'creatures' && item.edible === true) {
+        return this.checkedCreaturesFood;
+      }
+
+      if (item.category === 'creatures' && item.edible === false) {
+        return this.checkedCreaturesNoFood;
+      }
+
+      return false;
+    });
+  }
+
+  private _filterListEffect(data: IData[]): IData[] {
+    if (this.filteredEffects.length === 0) {
+      return data;
+    }
+
+    return data.filter(
+      (item) =>
+        item.category !== 'creatures' ||
+        item.edible !== true ||
+        this.filteredEffects.includes(item.cooking_effect ?? ''),
+    );
   }
 }

@@ -1,16 +1,18 @@
 <main class="detail-page">
-  @if (entry; as item) {
+  @if (isLoading) {
+    <p class="empty-state">Chargement…</p>
+  } @else if (entry; as item) {
     <article class="detail-card">
       <img class="detail-image" [src]="item.image" [alt]="item.name" />
       <div class="detail-content">
         <p class="category">{{ item.category }}</p>
         <h1>{{ item.name }}</h1>
         <p>{{ item.description }}</p>
-        @if (item.common_locations.length > 0) {
+        @if (item.common_locations?.length) {
           <section>
             <h2>Emplacements</h2>
             <ul>
-              @for (location of item.common_locations; track location) {
+              @for (location of item.common_locations ?? []; track location) {
                 <li>{{ location }}</li>
               }
             </ul>
@@ -36,6 +38,6 @@
       </div>
     </article>
   } @else {
-    <p class="empty-state">Entrée introuvable.</p>
+    <p class="empty-state">{{ errorMessage || 'Entrée introuvable.' }}</p>
   }
 </main>

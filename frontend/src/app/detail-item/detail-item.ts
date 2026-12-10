@@ -1,6 +1,6 @@
 import { Component, OnInit } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
-import { DataMockService } from '../data/data-mock.service';
+import { DataApiService } from '../data/data-api.service';
 import { IData } from '../data/IData';
 
 @Component({
@@ -10,10 +10,12 @@ import { IData } from '../data/IData';
 })
 export class DetailItem implements OnInit {
   entry: IData | null = null;
+  errorMessage = '';
+  isLoading = true;
 
   constructor(
     private readonly route: ActivatedRoute,
-    private readonly dataMockService: DataMockService,
+    private readonly dataApiService: DataApiService,
   ) {}
 
   ngOnInit(): void {
@@ -21,9 +23,23 @@ export class DetailItem implements OnInit {
       const id = Number(parameters.get('id'));
 
       if (Number.isInteger(id) && id > 0) {
-        this.dataMockService.getById(id).subscribe((entry) => {
-          this.entry = entry ?? null;
+        this.isLoading = true;
+        this.errorMessage = '';
+        this.dataApiService.getItem(id).subscribe({
+          next: (entry) => {
+            this.entry = entry;
+            this.isLoading = false;
+          },
+          error: () => {
+            this.entry = null;
+            this.errorMessage = 'Impossible de récupérer cette entrée.';
+            this.isLoading = false;
+          },
         });
+      } else {
+        this.entry = null;
+        this.errorMessage = 'Identifiant invalide.';
+        this.isLoading = false;
       }
     });
   }

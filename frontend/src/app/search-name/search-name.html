@@ -1,0 +1,22 @@
+<form class="name-search" (ngSubmit)="onFormSubmit()">
+  <mat-form-field appearance="outline">
+    <mat-label>Rechercher un nom</mat-label>
+    <input
+      matInput
+      type="text"
+      placeholder="Saisir un nom"
+      [formControl]="controlName"
+      [matAutocomplete]="auto"
+    />
+    <mat-autocomplete
+      autoActiveFirstOption
+      #auto="matAutocomplete"
+      [displayWith]="displayName"
+    >
+      @for (option of filteredList; track option.id) {
+        <mat-option [value]="option">{{ option.name }}</mat-option>
+      }
+    </mat-autocomplete>
+  </mat-form-field>
+  <button type="submit">Rechercher</button>
+</form>

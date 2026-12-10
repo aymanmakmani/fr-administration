@@ -1,7 +1,7 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, Input, OnInit } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
 import { IData } from '../data/IData';
-import { DataMockService } from '../data/data-mock.service';
+import { DataApiService } from '../data/data-api.service';
 import { Item } from '../item/item';
 
 @Component({
@@ -11,11 +11,11 @@ import { Item } from '../item/item';
   styleUrl: './list.css',
 })
 export class List implements OnInit {
-  dataList: IData[] = [];
+  @Input() dataList: IData[] = [];
   pageTitle = 'Compendium';
 
   constructor(
-    private readonly dataMockService: DataMockService,
+    private readonly dataApiService: DataApiService,
     private readonly route: ActivatedRoute,
   ) {}
 
@@ -27,14 +27,12 @@ export class List implements OnInit {
         this.getMonsters();
       } else if (currentRoute === 'creatures') {
         this.getCreatures();
-      } else {
-        this.getAll();
       }
     });
   }
 
   getAll(): void {
-    this.dataMockService.getAll().subscribe({
+    this.dataApiService.getAll().subscribe({
       next: (data) => {
         this.dataList = data;
         this.pageTitle = 'Monstres et créatures';
@@ -44,7 +42,7 @@ export class List implements OnInit {
   }
 
   getMonsters(): void {
-    this.dataMockService.getMonsters().subscribe({
+    this.dataApiService.getMonsters().subscribe({
       next: (data) => {
         this.dataList = data;
         this.pageTitle = 'Monsters';
@@ -54,7 +52,7 @@ export class List implements OnInit {
   }
 
   getCreatures(): void {
-    this.dataMockService.getCreatures().subscribe({
+    this.dataApiService.getCreatures().subscribe({
       next: (data) => {
         this.dataList = data;
         this.pageTitle = 'Creatures';

@@ -1,0 +1,35 @@
+:host {
+  display: block;
+  flex: 1 1 16rem;
+  max-width: 24rem;
+  margin-left: auto;
+}
+
+.name-search {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+mat-form-field {
+  width: 100%;
+}
+
+button {
+  min-height: 2.75rem;
+  padding: 0 0.9rem;
+  border: 0;
+  border-radius: 0.35rem;
+  background: #e6ca71;
+  color: #193322;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+@media (max-width: 520px) {
+  :host {
+    flex-basis: 100%;
+    max-width: none;
+    margin-left: 0;
+  }
+}

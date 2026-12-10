@@ -8,6 +8,7 @@ export const routes: Routes = [
   { path: 'monsters', component: List },
   { path: 'creatures', component: List },
   { path: 'entry/:id', component: DetailItem },
+  { path: 'creature/:id', component: DetailItem },
   {
     path: 'search',
     loadComponent: () => import('./search/search').then((module) => module.Search),
