@@ -14,12 +14,12 @@
     </section>
 
     <section class="selected-values" aria-label="Valeurs des interrupteurs">
-      <p>checkedMonsters: {{ checkedMonsters }}</p>
-      <p>checkedCreaturesFood: {{ checkedCreaturesFood }}</p>
-      <p>checkedCreaturesNoFood: {{ checkedCreaturesNoFood }}</p>
+      <p>checkedMonsters: {{ checkedMonsters() }}</p>
+      <p>checkedCreaturesFood: {{ checkedCreaturesFood() }}</p>
+      <p>checkedCreaturesNoFood: {{ checkedCreaturesNoFood() }}</p>
     </section>
 
-    @if (checkedCreaturesFood) {
+    @if (checkedCreaturesFood()) {
       <mat-form-field appearance="outline" class="effect-field">
         <mat-label>Cooking effect</mat-label>
         <mat-select formControlName="controlEffect" multiple>
@@ -32,8 +32,8 @@
     }
   </form>
 
-  @if (filteredData.length > 0) {
-    <app-list [dataList]="filteredData" />
+  @if (filteredData().length > 0) {
+    <app-list [dataList]="filteredData()" />
   } @else {
     <p class="empty-state">Aucune entrée ne correspond aux filtres.</p>
   }

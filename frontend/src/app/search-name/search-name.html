@@ -13,7 +13,7 @@
       #auto="matAutocomplete"
       [displayWith]="displayName"
     >
-      @for (option of filteredList; track option.id) {
+      @for (option of filteredList(); track option.id) {
         <mat-option [value]="option">{{ option.name }}</mat-option>
       }
     </mat-autocomplete>

@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, signal } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
 import { DataApiService } from '../data/data-api.service';
 import { IData } from '../data/IData';
@@ -9,9 +9,9 @@ import { IData } from '../data/IData';
   styleUrl: './detail-item.css',
 })
 export class DetailItem implements OnInit {
-  entry: IData | null = null;
-  errorMessage = '';
-  isLoading = true;
+  readonly entry = signal<IData | null>(null);
+  readonly errorMessage = signal('');
+  readonly isLoading = signal(true);
 
   constructor(
     private readonly route: ActivatedRoute,
@@ -23,23 +23,23 @@ export class DetailItem implements OnInit {
       const id = Number(parameters.get('id'));
 
       if (Number.isInteger(id) && id > 0) {
-        this.isLoading = true;
-        this.errorMessage = '';
+        this.isLoading.set(true);
+        this.errorMessage.set('');
         this.dataApiService.getItem(id).subscribe({
           next: (entry) => {
-            this.entry = entry;
-            this.isLoading = false;
+            this.entry.set(entry);
+            this.isLoading.set(false);
           },
           error: () => {
-            this.entry = null;
-            this.errorMessage = 'Impossible de récupérer cette entrée.';
-            this.isLoading = false;
+            this.entry.set(null);
+            this.errorMessage.set('Impossible de récupérer cette entrée.');
+            this.isLoading.set(false);
           },
         });
       } else {
-        this.entry = null;
-        this.errorMessage = 'Identifiant invalide.';
-        this.isLoading = false;
+        this.entry.set(null);
+        this.errorMessage.set('Identifiant invalide.');
+        this.isLoading.set(false);
       }
     });
   }

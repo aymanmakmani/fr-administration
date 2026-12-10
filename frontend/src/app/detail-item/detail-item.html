@@ -1,7 +1,7 @@
 <main class="detail-page">
-  @if (isLoading) {
+  @if (isLoading()) {
     <p class="empty-state">Chargement…</p>
-  } @else if (entry; as item) {
+  } @else if (entry(); as item) {
     <article class="detail-card">
       <img class="detail-image" [src]="item.image" [alt]="item.name" />
       <div class="detail-content">
@@ -38,6 +38,6 @@
       </div>
     </article>
   } @else {
-    <p class="empty-state">{{ errorMessage || 'Entrée introuvable.' }}</p>
+    <p class="empty-state">{{ errorMessage() || 'Entrée introuvable.' }}</p>
   }
 </main>

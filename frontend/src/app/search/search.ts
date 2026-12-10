@@ -1,4 +1,4 @@
-import { DestroyRef, Component, OnInit, inject } from '@angular/core';
+import { DestroyRef, Component, OnInit, inject, signal } from '@angular/core';
 import { FormControl, FormGroup, ReactiveFormsModule } from '@angular/forms';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { MatFormFieldModule } from '@angular/material/form-field';
@@ -25,12 +25,12 @@ export class Search implements OnInit {
   private readonly dataApiService = inject(DataApiService);
 
   readonly listEffects = ['defense up', 'speed up', 'attack up'];
-  listData: IData[] = [];
-  filteredData: IData[] = [];
-  filteredEffects: string[] = [];
-  checkedMonsters = true;
-  checkedCreaturesFood = false;
-  checkedCreaturesNoFood = true;
+  readonly listData = signal<IData[]>([]);
+  readonly filteredData = signal<IData[]>([]);
+  readonly filteredEffects = signal<string[]>([]);
+  readonly checkedMonsters = signal(true);
+  readonly checkedCreaturesFood = signal(false);
+  readonly checkedCreaturesNoFood = signal(true);
 
   readonly searchGroup = new FormGroup({
     controlEffect: new FormControl<string[]>([], { nonNullable: true }),
@@ -47,28 +47,28 @@ export class Search implements OnInit {
     categoryControls.controlMonsters.valueChanges
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe((value) => {
-        this.checkedMonsters = value;
+        this.checkedMonsters.set(value);
         this._updateList();
       });
 
     categoryControls.controlCreaturesFood.valueChanges
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe((value) => {
-        this.checkedCreaturesFood = value;
+        this.checkedCreaturesFood.set(value);
         this._updateList();
       });
 
     categoryControls.controlCreaturesNoFood.valueChanges
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe((value) => {
-        this.checkedCreaturesNoFood = value;
+        this.checkedCreaturesNoFood.set(value);
         this._updateList();
       });
 
     this.searchGroup.controls.controlEffect.valueChanges
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe((effects) => {
-        this.filteredEffects = effects;
+        this.filteredEffects.set(effects);
         this._updateList();
       });
 
@@ -77,7 +77,7 @@ export class Search implements OnInit {
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({
         next: (data) => {
-          this.listData = data;
+          this.listData.set(data);
           this._updateList();
         },
         error: (error: unknown) => console.error(error),
@@ -85,13 +85,13 @@ export class Search implements OnInit {
   }
 
   displayEffect(): string {
-    const [firstEffect] = this.filteredEffects;
+    const [firstEffect] = this.filteredEffects();
 
     if (!firstEffect) {
       return '';
     }
 
-    const remainingCount = this.filteredEffects.length - 1;
+    const remainingCount = this.filteredEffects().length - 1;
     return remainingCount === 0
       ? firstEffect
       : `${firstEffect} (+${remainingCount} others)`;
@@ -99,21 +99,21 @@ export class Search implements OnInit {
 
   private _updateList(): void {
     const categoryFilteredData = this._filterListSlide();
-    this.filteredData = this._filterListEffect(categoryFilteredData);
+    this.filteredData.set(this._filterListEffect(categoryFilteredData));
   }
 
   private _filterListSlide(): IData[] {
-    return this.listData.filter((item) => {
+    return this.listData().filter((item) => {
       if (item.category === 'monsters') {
-        return this.checkedMonsters;
+        return this.checkedMonsters();
       }
 
       if (item.category === 'creatures' && item.edible === true) {
-        return this.checkedCreaturesFood;
+        return this.checkedCreaturesFood();
       }
 
       if (item.category === 'creatures' && item.edible === false) {
-        return this.checkedCreaturesNoFood;
+        return this.checkedCreaturesNoFood();
       }
 
       return false;
@@ -121,7 +121,7 @@ export class Search implements OnInit {
   }
 
   private _filterListEffect(data: IData[]): IData[] {
-    if (this.filteredEffects.length === 0) {
+    if (this.filteredEffects().length === 0) {
       return data;
     }
 
@@ -129,7 +129,7 @@ export class Search implements OnInit {
       (item) =>
         item.category !== 'creatures' ||
         item.edible !== true ||
-        this.filteredEffects.includes(item.cooking_effect ?? ''),
+        this.filteredEffects().includes(item.cooking_effect ?? ''),
     );
   }
 }

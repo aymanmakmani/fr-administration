@@ -1,4 +1,4 @@
-import { Component, Input, OnInit } from '@angular/core';
+import { Component, Input, OnInit, signal } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
 import { IData } from '../data/IData';
 import { DataApiService } from '../data/data-api.service';
@@ -11,8 +11,16 @@ import { Item } from '../item/item';
   styleUrl: './list.css',
 })
 export class List implements OnInit {
-  @Input() dataList: IData[] = [];
-  pageTitle = 'Compendium';
+  readonly dataList = signal<IData[]>([]);
+  readonly pageTitle = signal('Compendium');
+  readonly isLoading = signal(true);
+  readonly errorMessage = signal('');
+
+  @Input({ alias: 'dataList' })
+  set listInput(value: IData[]) {
+    this.dataList.set(value ?? []);
+    this.isLoading.set(false);
+  }
 
   constructor(
     private readonly dataApiService: DataApiService,
@@ -20,44 +28,51 @@ export class List implements OnInit {
   ) {}
 
   ngOnInit(): void {
-    this.route.url.subscribe((segments) => {
-      const currentRoute = segments[0]?.path;
+    const currentRoute = this.route.snapshot.routeConfig?.path;
 
-      if (currentRoute === 'monsters') {
-        this.getMonsters();
-      } else if (currentRoute === 'creatures') {
-        this.getCreatures();
-      }
-    });
+    if (currentRoute === 'monsters') {
+      this.getMonsters();
+    } else if (currentRoute === 'creatures') {
+      this.getCreatures();
+    }
   }
 
   getAll(): void {
     this.dataApiService.getAll().subscribe({
       next: (data) => {
-        this.dataList = data;
-        this.pageTitle = 'Monstres et créatures';
+        this.dataList.set(data);
+        this.pageTitle.set('Monstres et créatures');
+        this.isLoading.set(false);
       },
-      error: (error: unknown) => console.error(error),
+      error: (error: unknown) => this.handleError(error),
     });
   }
 
   getMonsters(): void {
     this.dataApiService.getMonsters().subscribe({
       next: (data) => {
-        this.dataList = data;
-        this.pageTitle = 'Monsters';
+        this.dataList.set(data);
+        this.pageTitle.set('Monsters');
+        this.isLoading.set(false);
       },
-      error: (error: unknown) => console.error(error),
+      error: (error: unknown) => this.handleError(error),
     });
   }
 
   getCreatures(): void {
     this.dataApiService.getCreatures().subscribe({
       next: (data) => {
-        this.dataList = data;
-        this.pageTitle = 'Creatures';
+        this.dataList.set(data);
+        this.pageTitle.set('Creatures');
+        this.isLoading.set(false);
       },
-      error: (error: unknown) => console.error(error),
+      error: (error: unknown) => this.handleError(error),
     });
+  }
+
+  private handleError(error: unknown): void {
+    this.errorMessage.set('Impossible de récupérer les données. Réessayez plus tard.');
+    this.isLoading.set(false);
+    console.error(error);
   }
 }

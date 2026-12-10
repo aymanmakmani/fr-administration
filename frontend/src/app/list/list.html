@@ -1,10 +1,16 @@
 <main class="list-page">
-  <h1>{{ pageTitle }}</h1>
+  <h1>{{ pageTitle() }}</h1>
   <div class="data-grid">
-    @for (myData of dataList; track myData.id) {
-      <app-item [myData]="myData" />
-    } @empty {
+    @if (isLoading()) {
+      <p class="empty-state">Chargement…</p>
+    } @else if (errorMessage()) {
+      <p class="empty-state">{{ errorMessage() }}</p>
+    } @else {
+      @for (myData of dataList(); track myData.id) {
+        <app-item [myData]="myData" />
+      } @empty {
       <p class="empty-state">Aucune donnée à afficher.</p>
+      }
     }
   </div>
 </main>

@@ -1,5 +1,5 @@
-import { Component, DestroyRef, OnInit, inject } from '@angular/core';
-import { FormControl, ReactiveFormsModule } from '@angular/forms';
+import { Component, DestroyRef, OnInit, inject, signal } from '@angular/core';
+import { FormControl, FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { MatAutocompleteModule } from '@angular/material/autocomplete';
 import { MatFormFieldModule } from '@angular/material/form-field';
@@ -11,7 +11,7 @@ import { DataApiService } from '../data/data-api.service';
 
 @Component({
   selector: 'app-search-name',
-  imports: [ReactiveFormsModule, MatAutocompleteModule, MatFormFieldModule, MatInputModule],
+  imports: [FormsModule, ReactiveFormsModule, MatAutocompleteModule, MatFormFieldModule, MatInputModule],
   templateUrl: './search-name.html',
   styleUrl: './search-name.css',
 })
@@ -21,9 +21,9 @@ export class SearchName implements OnInit {
   private readonly router = inject(Router);
 
   readonly controlName = new FormControl<string | IData>('', { nonNullable: true });
-  listData: IData[] = [];
-  filteredList: IData[] = [];
-  selectedData: IData | null = null;
+  readonly listData = signal<IData[]>([]);
+  readonly filteredList = signal<IData[]>([]);
+  readonly selectedData = signal<IData | null>(null);
 
   ngOnInit(): void {
     this.dataApiService
@@ -31,8 +31,15 @@ export class SearchName implements OnInit {
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({
         next: (data) => {
-          this.listData = data;
-          this.filteredList = data;
+          this.listData.set(data);
+          const value = this.controlName.value;
+          this.filteredList.set(
+            typeof value === 'string'
+              ? this._filterName(value)
+              : value
+                ? [value]
+                : data,
+          );
         },
         error: (error: unknown) => console.error(error),
       });
@@ -45,11 +52,11 @@ export class SearchName implements OnInit {
             return this._filterName(value);
           }
 
-          return value ? [value] : this.listData;
+          return value ? [value] : this.listData();
         }),
         takeUntilDestroyed(this.destroyRef),
       )
-      .subscribe((data) => (this.filteredList = data));
+      .subscribe((data) => this.filteredList.set(data));
   }
 
   displayName(value: IData | string | null): string {
@@ -57,20 +64,21 @@ export class SearchName implements OnInit {
   }
 
   onFormSubmit(): void {
-    console.log('submit form');
     const value = this.controlName.value;
-    this.selectedData =
+    const selectedData =
       typeof value === 'string'
-        ? (this.listData.find((item) => item.name.toLowerCase() === value.trim().toLowerCase()) ?? null)
+        ? (this.listData().find((item) => item.name.toLowerCase() === value.trim().toLowerCase()) ?? null)
         : value;
 
-    if (this.selectedData) {
-      void this.router.navigate(['/creature', this.selectedData.id]);
+    this.selectedData.set(selectedData);
+
+    if (selectedData) {
+      void this.router.navigate(['/creature', selectedData.id]);
     }
   }
 
   private _filterName(value: string): IData[] {
     const query = value.trim().toLowerCase();
-    return this.listData.filter((item) => item.name.toLowerCase().includes(query));
+    return this.listData().filter((item) => item.name.toLowerCase().includes(query));
   }
 }
