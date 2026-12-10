@@ -1,0 +1,28 @@
+.data-card {
+  height: 100%;
+  overflow: hidden;
+  background: #fff;
+}
+
+.data-card a {
+  display: block;
+  overflow: hidden;
+}
+
+.data-card img {
+  display: block;
+  width: 100%;
+  height: 12rem;
+  margin: 0;
+  object-fit: cover;
+  transition: transform 180ms ease;
+}
+
+.data-card a:hover img {
+  transform: scale(1.04);
+}
+
+.data-card h2 {
+  margin: 0.75rem 0;
+  text-transform: capitalize;
+}

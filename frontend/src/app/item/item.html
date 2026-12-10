@@ -1,0 +1,8 @@
+<mat-card class="data-card" appearance="outlined">
+  <a [routerLink]="['/entry', myData.id]" routerLinkActive="active" [attr.aria-label]="'Voir ' + myData.name">
+    <img mat-card-image [src]="myData.image" [alt]="myData.name" />
+  </a>
+  <mat-card-content>
+    <h2>{{ myData.name }}</h2>
+  </mat-card-content>
+</mat-card>

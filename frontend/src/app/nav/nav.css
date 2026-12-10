@@ -27,6 +27,12 @@
 .navigation-item {
   font-size: 1.15rem;
   font-weight: 600;
+  color: inherit;
+  text-decoration: none;
+}
+
+.navigation-item.active {
+  color: #e6ca71;
 }
 
 @media (max-width: 520px) {

@@ -1,0 +1,10 @@
+<main class="list-page">
+  <h1>{{ pageTitle }}</h1>
+  <div class="data-grid">
+    @for (myData of dataList; track myData.id) {
+      <app-item [myData]="myData" />
+    } @empty {
+      <p class="empty-state">Aucune donnée à afficher.</p>
+    }
+  </div>
+</main>
