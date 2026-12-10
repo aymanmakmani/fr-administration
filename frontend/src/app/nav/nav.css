@@ -1,0 +1,45 @@
+:host {
+  display: block;
+}
+
+.main-navigation {
+  display: flex;
+  align-items: center;
+  gap: 2rem;
+  min-height: 5rem;
+  padding: 0 2rem;
+  background: #193322;
+  color: #f5f0d7;
+}
+
+.home-link {
+  display: flex;
+  align-items: center;
+  margin-right: 1rem;
+}
+
+.home-link img {
+  width: 3.25rem;
+  height: 3.25rem;
+  object-fit: contain;
+}
+
+.navigation-item {
+  font-size: 1.15rem;
+  font-weight: 600;
+}
+
+@media (max-width: 520px) {
+  .main-navigation {
+    gap: 1rem;
+    padding: 0 1rem;
+  }
+
+  .home-link {
+    margin-right: 0;
+  }
+
+  .navigation-item {
+    font-size: 0.95rem;
+  }
+}

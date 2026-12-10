@@ -1,0 +1,30 @@
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  min-height: 100%;
+  margin: 0;
+  font-family: Arial, Helvetica, sans-serif;
+}
+
+body {
+  background: #fbfaf5;
+}
+
+.site-header {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  min-height: 12rem;
+  padding: 1.5rem;
+  background: #101b14;
+}
+
+.site-header img {
+  display: block;
+  width: min(100%, 54rem);
+  max-height: 10rem;
+  object-fit: contain;
+}
