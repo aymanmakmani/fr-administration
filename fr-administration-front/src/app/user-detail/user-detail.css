@@ -1,0 +1,22 @@
+.block {
+  margin-bottom: 16px;
+}
+
+mat-card-header {
+  padding-bottom: 8px;
+}
+
+.info {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: 8px 24px;
+  margin: 0;
+}
+
+.info dt {
+  color: #6b7280;
+}
+
+.info dd {
+  margin: 0;
+}

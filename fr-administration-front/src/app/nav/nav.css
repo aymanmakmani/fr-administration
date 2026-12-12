@@ -1,0 +1,34 @@
+.toolbar {
+  --mat-toolbar-container-background-color: var(--mat-sys-primary);
+  --mat-toolbar-container-text-color: var(--mat-sys-on-primary);
+  gap: 8px;
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-right: 16px;
+  color: inherit;
+  text-decoration: none;
+  font-weight: 500;
+}
+
+.links {
+  display: flex;
+  gap: 4px;
+}
+
+.toolbar a[mat-button],
+.toolbar button[mat-button] {
+  --mat-button-text-label-text-color: var(--mat-sys-on-primary);
+}
+
+.toolbar a.active,
+.links a.active {
+  background: rgba(255, 255, 255, 0.18);
+}
+
+.spacer {
+  flex: 1 1 auto;
+}

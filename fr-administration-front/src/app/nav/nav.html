@@ -1,0 +1,25 @@
+<mat-toolbar class="toolbar">
+  <a routerLink="/" class="brand">
+    <mat-icon>groups</mat-icon>
+    <span>Associations</span>
+  </a>
+
+  <nav class="links">
+    <a mat-button routerLink="/" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }">
+      Accueil
+    </a>
+    <a mat-button routerLink="/users" routerLinkActive="active">Utilisateurs</a>
+  </nav>
+
+  <span class="spacer"></span>
+
+  <a mat-button routerLink="/profile" routerLinkActive="active">
+    <mat-icon>account_circle</mat-icon>
+    Mon profil
+  </a>
+
+  <button mat-button type="button" (click)="logout()">
+    <mat-icon>logout</mat-icon>
+    Déconnexion
+  </button>
+</mat-toolbar>

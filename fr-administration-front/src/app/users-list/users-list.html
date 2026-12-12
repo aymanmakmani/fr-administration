@@ -1,0 +1,81 @@
+<section class="page">
+  <div class="page-header">
+    <h1>Utilisateurs</h1>
+    <a mat-flat-button routerLink="/users/new">
+      <mat-icon>add</mat-icon>
+      Nouvel utilisateur
+    </a>
+  </div>
+
+  <mat-form-field appearance="outline" class="filter">
+    <mat-label>Filtrer</mat-label>
+    <input matInput (input)="applyFilter($event)" placeholder="Nom, prénom, id…" />
+  </mat-form-field>
+
+  @if (loading()) {
+    <mat-progress-bar mode="indeterminate" />
+  }
+
+  @if (error()) {
+    <p class="error-text" role="alert">{{ error() }}</p>
+  }
+
+  <div class="table-wrapper mat-elevation-z1">
+    <table mat-table [dataSource]="filteredUsers()">
+      <ng-container matColumnDef="id">
+        <th mat-header-cell *matHeaderCellDef>Id</th>
+        <td mat-cell *matCellDef="let user">{{ user.id }}</td>
+      </ng-container>
+
+      <ng-container matColumnDef="lastname">
+        <th mat-header-cell *matHeaderCellDef>Nom</th>
+        <td mat-cell *matCellDef="let user">{{ user.lastname }}</td>
+      </ng-container>
+
+      <ng-container matColumnDef="firstname">
+        <th mat-header-cell *matHeaderCellDef>Prénom</th>
+        <td mat-cell *matCellDef="let user">{{ user.firstname }}</td>
+      </ng-container>
+
+      <ng-container matColumnDef="age">
+        <th mat-header-cell *matHeaderCellDef>Âge</th>
+        <td mat-cell *matCellDef="let user">{{ user.age }}</td>
+      </ng-container>
+
+      <ng-container matColumnDef="actions">
+        <th mat-header-cell *matHeaderCellDef></th>
+        <td mat-cell *matCellDef="let user" class="actions-cell">
+          <a
+            mat-icon-button
+            [routerLink]="['/users', user.id]"
+            [attr.aria-label]="'Voir la fiche de ' + user.firstname + ' ' + user.lastname"
+          >
+            <mat-icon>visibility</mat-icon>
+          </a>
+          <a
+            mat-icon-button
+            [routerLink]="['/users', user.id, 'edit']"
+            [attr.aria-label]="'Modifier ' + user.firstname + ' ' + user.lastname"
+          >
+            <mat-icon>edit</mat-icon>
+          </a>
+          <button
+            mat-icon-button
+            type="button"
+            (click)="remove(user)"
+            [attr.aria-label]="'Supprimer ' + user.firstname + ' ' + user.lastname"
+          >
+            <mat-icon>delete</mat-icon>
+          </button>
+        </td>
+      </ng-container>
+
+      <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
+      <tr mat-row *matRowDef="let row; columns: displayedColumns"></tr>
+    </table>
+  </div>
+
+  @if (!loading() && !error() && filteredUsers().length === 0) {
+    <p class="muted">Aucun utilisateur à afficher.</p>
+  }
+</section>
