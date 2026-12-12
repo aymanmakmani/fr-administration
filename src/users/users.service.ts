@@ -49,7 +49,7 @@ export class UsersService {
 
   async update(
     id: number,
-    input: Partial<Pick<User, 'firstname' | 'lastname' | 'age'>>,
+    input: Partial<Pick<User, 'firstname' | 'lastname' | 'age' | 'password'>>,
   ): Promise<User> {
     const user = await this.getById(id);
 
@@ -62,8 +62,13 @@ export class UsersService {
     if (input.age !== undefined) {
       user.age = input.age;
     }
+    if (input.password) {
+      user.password = await bcrypt.hash(input.password, 10);
+    }
 
-    return this.repository.save(user);
+    const savedUser = await this.repository.save(user);
+    delete savedUser.password;
+    return savedUser;
   }
 
   async remove(id: number): Promise<boolean> {

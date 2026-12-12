@@ -129,7 +129,8 @@ export class AssociationsService {
       roles.map((role) => [`${role.idAssociation}:${role.idUser}`, role.name]),
     );
 
-    return associations.map((association) => ({
+        return associations.map((association) => ({
+      id: association.id,
       name: association.name,
       members: association.users.map((user): Member => ({
         name: user.lastname,
@@ -138,6 +139,7 @@ export class AssociationsService {
         role: roleByMember.get(`${association.id}:${user.id}`) ?? '',
       })),
     }));
+
   }
 
   private dateValue(value: string): number {

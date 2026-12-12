@@ -8,7 +8,7 @@ import { RolesService } from '../roles/roles.service.js';
 import { Role } from '../roles/role.entity.js';
 
 type CreateUserInput = Pick<User, 'firstname' | 'lastname' | 'age'>;
-type UpdateUserInput = Partial<CreateUserInput>;
+type UpdateUserInput = Partial<CreateUserInput> & { password?: string };
 
 @ApiTags('users')
 @Controller('users')
