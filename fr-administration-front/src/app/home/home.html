@@ -2,5 +2,19 @@
   <div class="page-header">
     <h1>Bienvenue</h1>
   </div>
-  <p>Vous êtes connecté en tant qu'utilisateur n°{{ auth.currentUserId() }}.</p>
+  <p class="muted">Vous êtes connecté en tant qu'utilisateur n°{{ auth.currentUserId() }}.</p>
+
+  <div class="shortcuts">
+    @for (shortcut of shortcuts; track shortcut.link) {
+      <a class="shortcut" [routerLink]="shortcut.link">
+        <mat-card appearance="outlined">
+          <mat-card-content>
+            <mat-icon>{{ shortcut.icon }}</mat-icon>
+            <h2>{{ shortcut.label }}</h2>
+            <p class="muted">{{ shortcut.description }}</p>
+          </mat-card-content>
+        </mat-card>
+      </a>
+    }
+  </div>
 </section>

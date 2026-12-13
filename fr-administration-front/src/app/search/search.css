@@ -1,0 +1,11 @@
+.search-form {
+  display: flex;
+  align-items: flex-start;
+  gap: 16px;
+  flex-wrap: wrap;
+  padding-top: 16px;
+}
+
+.search-form button {
+  margin-top: 8px;
+}

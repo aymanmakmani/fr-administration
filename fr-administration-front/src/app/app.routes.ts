@@ -6,6 +6,7 @@ import { AssociationsList } from './associations-list/associations-list';
 import { Home } from './home/home';
 import { MinuteForm } from './minute-form/minute-form';
 import { Login } from './login/login';
+import { Search } from './search/search';
 import { UserDetail } from './user-detail/user-detail';
 import { UserForm } from './user-form/user-form';
 import { UsersList } from './users-list/users-list';
@@ -59,5 +60,6 @@ export const routes: Routes = [
     canActivate: [authGuard],
     title: 'Fiche association',
   },
+  { path: 'search', component: Search, canActivate: [authGuard], title: 'Recherche' },
   { path: '**', redirectTo: '' },
 ];
