@@ -52,7 +52,9 @@
           <mat-list>
             @for (membership of memberships(); track membership.idAssociation) {
               <mat-list-item>
-                <span matListItemTitle>{{ membership.associationName }}</span>
+                <a matListItemTitle [routerLink]="['/associations', membership.idAssociation]">
+                  {{ membership.associationName }}
+                </a>
                 <span matListItemLine>{{ membership.role }}</span>
               </mat-list-item>
             }

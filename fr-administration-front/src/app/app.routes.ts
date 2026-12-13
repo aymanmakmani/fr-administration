@@ -1,6 +1,10 @@
 import { Routes } from '@angular/router';
 import { authGuard, guestGuard } from './core/auth.guard';
+import { AssociationDetail } from './association-detail/association-detail';
+import { AssociationForm } from './association-form/association-form';
+import { AssociationsList } from './associations-list/associations-list';
 import { Home } from './home/home';
+import { MinuteForm } from './minute-form/minute-form';
 import { Login } from './login/login';
 import { UserDetail } from './user-detail/user-detail';
 import { UserForm } from './user-form/user-form';
@@ -24,6 +28,36 @@ export const routes: Routes = [
     canActivate: [authGuard],
     data: { profile: true },
     title: 'Mon profil',
+  },
+  {
+    path: 'associations',
+    component: AssociationsList,
+    canActivate: [authGuard],
+    title: 'Associations',
+  },
+  {
+    path: 'associations/new',
+    component: AssociationForm,
+    canActivate: [authGuard],
+    title: 'Nouvelle association',
+  },
+  {
+    path: 'associations/:id/edit',
+    component: AssociationForm,
+    canActivate: [authGuard],
+    title: "Modifier l'association",
+  },
+  {
+    path: 'associations/:id/minutes/new',
+    component: MinuteForm,
+    canActivate: [authGuard],
+    title: 'Nouveau procès-verbal',
+  },
+  {
+    path: 'associations/:id',
+    component: AssociationDetail,
+    canActivate: [authGuard],
+    title: 'Fiche association',
   },
   { path: '**', redirectTo: '' },
 ];

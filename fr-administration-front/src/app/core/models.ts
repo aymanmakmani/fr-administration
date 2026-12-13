@@ -1,4 +1,4 @@
-/** Types TypeScript qui reflètent les données renvoyées par le backend NestJS. */
+
 
 export interface User {
   id: number;

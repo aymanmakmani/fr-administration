@@ -2,7 +2,7 @@ import { Injectable } from '@angular/core';
 
 const TOKEN_KEY = 'token';
 
-/** Sauvegarde le JWT dans le localStorage du navigateur (il survit à un rechargement de page). */
+/** Sauvegarde le JWT dans le localStorage du navigateur . */
 @Injectable({ providedIn: 'root' })
 export class TokenStorageService {
   save(token: string): void {

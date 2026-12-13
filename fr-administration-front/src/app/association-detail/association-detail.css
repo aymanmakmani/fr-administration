@@ -1,0 +1,19 @@
+.block {
+  margin-bottom: 16px;
+}
+
+mat-card-header {
+  padding-bottom: 8px;
+}
+
+.table-wrapper {
+  overflow-x: auto;
+}
+
+table {
+  width: 100%;
+}
+
+.minute-content {
+  white-space: pre-wrap;
+}
